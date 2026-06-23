@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Appel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EEF1F5;
+    --card:#FFFFFF;
+    --ink:#16202E;
+    --ink-soft:#5A6B80;
+    --line:#E2E7EE;
+    --navy:#16202E;
+    --present:#16A34A;
+    --absent:#DC2626;
+    --disp:#2563EB;
+    --tenue:#EA580C;
+    --retard:#7C3AED;
+    --shadow:0 1px 2px rgba(22,32,46,.06),0 6px 20px rgba(22,32,46,.06);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:40px;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:14px}
+
+  /* ---- Scoreboard header ---- */
+  .board{
+    background:var(--navy);
+    border-radius:18px;
+    padding:16px 16px 8px;
+    color:#fff;
+    box-shadow:var(--shadow);
+  }
+  .board-top{
+    display:flex;align-items:flex-end;justify-content:space-between;
+    gap:10px;margin-bottom:14px;
+  }
+  .title{
+    font-family:'Oswald',sans-serif;font-weight:600;
+    letter-spacing:.06em;text-transform:uppercase;
+    font-size:30px;line-height:.9;margin:0;
+  }
+  .title small{display:block;font-size:11px;letter-spacing:.18em;color:#8FA0B6;font-weight:500;margin-top:6px}
+  .date-box{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+  .date-box label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#8FA0B6}
+  input[type=date]{
+    background:#22324a;border:1px solid #33455f;color:#fff;
+    border-radius:10px;padding:7px 9px;font-family:inherit;font-size:13px;
+  }
+  .tally{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+  .tally::-webkit-scrollbar{display:none}
+  .stat{
+    flex:1 0 auto;min-width:62px;text-align:center;
+    background:#1d2a3c;border-radius:12px;padding:8px 6px 7px;
+    border-bottom:3px solid var(--c,#33455f);
+  }
+  .stat .n{font-family:'Oswald',sans-serif;font-weight:700;font-size:26px;line-height:1;color:#fff}
+  .stat .l{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:#8FA0B6;margin-top:4px}
+
+  /* ---- Add row ---- */
+  .add{display:flex;gap:8px;margin:14px 0}
+  .add input[type=text]{
+    flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:13px 14px;font-family:inherit;font-size:15px;color:var(--ink);box-shadow:var(--shadow);
+  }
+  .add input[type=text]:focus{outline:2px solid var(--navy);outline-offset:1px}
+  .btn-add{
+    background:var(--navy);color:#fff;border:none;border-radius:12px;
+    padding:0 18px;font-family:'Oswald',sans-serif;font-weight:600;font-size:15px;
+    letter-spacing:.05em;text-transform:uppercase;cursor:pointer;box-shadow:var(--shadow);
+  }
+  .btn-add:active{transform:translateY(1px)}
+
+  /* ---- Student list ---- */
+  .roster{display:flex;flex-direction:column;gap:10px}
+  .card{
+    background:var(--card);border-radius:14px;padding:12px 12px 11px;box-shadow:var(--shadow);
+  }
+  .card-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .num{
+    font-family:'Oswald',sans-serif;font-weight:600;font-size:13px;color:var(--ink-soft);
+    min-width:22px;text-align:center;
+  }
+  .name{flex:1;font-weight:600;font-size:16px;color:var(--ink);word-break:break-word}
+  .name-edit{
+    flex:1;font-family:inherit;font-size:16px;font-weight:600;color:var(--ink);
+    border:1px solid var(--navy);border-radius:8px;padding:6px 8px;
+  }
+  .icon-btn{
+    background:none;border:none;cursor:pointer;color:#B6C0CD;padding:6px;border-radius:8px;
+    font-size:16px;line-height:1;
+  }
+  .icon-btn:active{background:#F0F3F7}
+  .chips{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .chip{
+    border:1.5px solid var(--line);background:#fff;border-radius:10px;
+    padding:9px 2px;font-family:inherit;font-size:12px;font-weight:600;
+    color:var(--ink-soft);cursor:pointer;text-align:center;transition:.08s;
+  }
+  .chip:active{transform:scale(.96)}
+  .chip[data-on="1"]{color:#fff;border-color:transparent}
+  .chip.present[data-on="1"]{background:var(--present)}
+  .chip.absent[data-on="1"]{background:var(--absent)}
+  .chip.disp[data-on="1"]{background:var(--disp)}
+  .chip.tenue[data-on="1"]{background:var(--tenue)}
+  .chip.retard[data-on="1"]{background:var(--retard)}
+
+  .empty{text-align:center;color:var(--ink-soft);padding:36px 18px;font-size:15px;line-height:1.5}
+  .empty b{color:var(--ink)}
+
+  /* ---- Footer actions ---- */
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .act{
+    flex:1;min-width:130px;background:var(--card);border:1px solid var(--line);
+    border-radius:12px;padding:12px;font-family:inherit;font-size:14px;font-weight:600;
+    color:var(--ink);cursor:pointer;box-shadow:var(--shadow);
+  }
+  .act:active{transform:translateY(1px)}
+  .act.warn{color:var(--absent)}
+  .legend{font-size:11px;color:var(--ink-soft);text-align:center;margin-top:14px;line-height:1.6}
+  .toast{
+    position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
+    background:var(--navy);color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;
+    opacity:0;pointer-events:none;transition:.25s;box-shadow:var(--shadow);z-index:10;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="board">
+    <div class="board-top">
+      <h1 class="title">Appel<small id="effectif">— élève(s)</small></h1>
+      <div class="date-box">
+        <label for="date">Séance du</label>
+        <input type="date" id="date">
+      </div>
+    </div>
+    <div class="tally" id="tally"></div>
+  </div>
+
+  <div class="add">
+    <input type="text" id="newName" placeholder="Nom de l'élève" autocomplete="off">
+    <button class="btn-add" id="addBtn">Ajouter</button>
+  </div>
+
+  <div class="roster" id="roster"></div>
+
+  <div class="actions">
+    <button class="act" id="sortBtn">Trier A → Z</button>
+    <button class="act" id="copyBtn">Copier le récap</button>
+    <button class="act warn" id="resetBtn">Nouvel appel</button>
+  </div>
+
+  <p class="legend">Touche un statut pour le poser, re-touche pour l'enlever.<br>
+  « Tenue » = oubli de tenue · « Disp. » = dispensé</p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STATUSES=[
+  {key:'present',label:'Présent', color:'var(--present)'},
+  {key:'absent', label:'Absent',  color:'var(--absent)'},
+  {key:'disp',   label:'Disp.',   color:'var(--disp)'},
+  {key:'tenue',  label:'Tenue',   color:'var(--tenue)'},
+  {key:'retard', label:'Retard',  color:'var(--retard)'},
+];
+const RECAP_LABEL={present:'Présents',absent:'Absents',disp:'Dispensés',tenue:'Oubli tenue',retard:'Retards'};
+
+let state={roster:[],marks:{},date:todayISO()};
+const KEY='appel:data';
+
+function todayISO(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10);}
+function uid(){return 'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+
+async function load(){
+  try{
+    const r=await window.storage.get(KEY);
+    if(r&&r.value){const d=JSON.parse(r.value);state={roster:d.roster||[],marks:d.marks||{},date:d.date||todayISO()};}
+  }catch(e){/* première utilisation ou stockage indisponible : on démarre à vide */}
+  render();
+}
+async function save(){
+  try{await window.storage.set(KEY,JSON.stringify(state));}catch(e){/* session seulement */}
+}
+
+function counts(){
+  const c={present:0,absent:0,disp:0,tenue:0,retard:0,none:0};
+  state.roster.forEach(s=>{const m=state.marks[s.id];if(m&&c[m]!==undefined)c[m]++;else c.none++;});
+  return c;
+}
+
+function renderTally(){
+  const c=counts();
+  const cells=STATUSES.map(s=>`<div class="stat" style="--c:${s.color}"><div class="n">${c[s.key]}</div><div class="l">${RECAP_LABEL[s.key]}</div></div>`);
+  cells.push(`<div class="stat" style="--c:#33455f"><div class="n">${c.none}</div><div class="l">À marquer</div></div>`);
+  document.getElementById('tally').innerHTML=cells.join('');
+  const n=state.roster.length;
+  document.getElementById('effectif').textContent=n? ` ${n} élève${n>1?'s':''}`:' — élève(s)';
+}
+
+function renderRoster(){
+  const el=document.getElementById('roster');
+  if(!state.roster.length){
+    el.innerHTML=`<div class="empty"><b>Aucun élève pour l'instant.</b><br>Ajoute ton premier élève ci-dessus.</div>`;
+    return;
+  }
+  el.innerHTML=state.roster.map((s,i)=>{
+    const chips=STATUSES.map(st=>{
+      const on=state.marks[s.id]===st.key?'1':'0';
+      return `<button class="chip ${st.key}" data-on="${on}" data-id="${s.id}" data-st="${st.key}">${st.label}</button>`;
+    }).join('');
+    return `<div class="card">
+      <div class="card-head">
+        <span class="num">${i+1}</span>
+        <span class="name" data-edit="${s.id}">${escapeHtml(s.name)}</span>
+        <button class="icon-btn" data-rename="${s.id}" title="Renommer">✎</button>
+        <button class="icon-btn" data-del="${s.id}" title="Supprimer">✕</button>
+      </div>
+      <div class="chips">${chips}</div>
+    </div>`;
+  }).join('');
+}
+
+function render(){
+  document.getElementById('date').value=state.date;
+  renderTally();
+  renderRoster();
+}
+
+function escapeHtml(t){return t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function addStudent(){
+  const inp=document.getElementById('newName');
+  const name=inp.value.trim();
+  if(!name)return;
+  state.roster.push({id:uid(),name});
+  inp.value='';inp.focus();
+  save();render();
+}
+
+function startRename(id){
+  const span=document.querySelector(`.name[data-edit="${id}"]`);
+  if(!span)return;
+  const cur=state.roster.find(s=>s.id===id);if(!cur)return;
+  const input=document.createElement('input');
+  input.type='text';input.className='name-edit';input.value=cur.name;
+  span.replaceWith(input);input.focus();input.select();
+  const commit=()=>{const v=input.value.trim();if(v)cur.name=v;save();render();};
+  input.addEventListener('blur',commit);
+  input.addEventListener('keydown',e=>{if(e.key==='Enter')input.blur();if(e.key==='Escape')render();});
+}
+
+function toast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1800);
+}
+
+function copyRecap(){
+  const c=counts();
+  const dateFr=new Date(state.date+'T00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  let out=`APPEL — ${dateFr}\nEffectif : ${state.roster.length}\n`;
+  STATUSES.forEach(s=>out+=`${RECAP_LABEL[s.key]} : ${c[s.key]}\n`);
+  out+=`À marquer : ${c.none}\n\n`;
+  STATUSES.forEach(s=>{
+    const names=state.roster.filter(r=>state.marks[r.id]===s.key).map(r=>r.name);
+    if(names.length)out+=`${RECAP_LABEL[s.key]} : ${names.join(', ')}\n`;
+  });
+  const none=state.roster.filter(r=>!state.marks[r.id]).map(r=>r.name);
+  if(none.length)out+=`Non marqués : ${none.join(', ')}\n`;
+  navigator.clipboard.writeText(out).then(()=>toast('Récap copié ✓')).catch(()=>toast('Copie impossible'));
+}
+
+// ---- Events (delegated) ----
+document.getElementById('addBtn').addEventListener('click',addStudent);
+document.getElementById('newName').addEventListener('keydown',e=>{if(e.key==='Enter')addStudent();});
+document.getElementById('date').addEventListener('change',e=>{state.date=e.target.value;save();});
+
+document.getElementById('roster').addEventListener('click',e=>{
+  const chip=e.target.closest('.chip');
+  if(chip){
+    const id=chip.dataset.id,st=chip.dataset.st;
+    state.marks[id]=state.marks[id]===st?undefined:st;
+    if(state.marks[id]===undefined)delete state.marks[id];
+    save();render();return;
+  }
+  const del=e.target.closest('[data-del]');
+  if(del){
+    const s=state.roster.find(r=>r.id===del.dataset.del);
+    if(s&&confirm(`Supprimer ${s.name} de la liste ?`)){
+      state.roster=state.roster.filter(r=>r.id!==del.dataset.del);
+      delete state.marks[del.dataset.del];save();render();
+    }return;
+  }
+  const ren=e.target.closest('[data-rename]');
+  if(ren){startRename(ren.dataset.rename);return;}
+});
+
+document.getElementById('sortBtn').addEventListener('click',()=>{
+  state.roster.sort((a,b)=>a.name.localeCompare(b.name,'fr',{sensitivity:'base'}));
+  save();render();toast('Liste triée A → Z');
+});
+document.getElementById('copyBtn').addEventListener('click',copyRecap);
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  if(!state.roster.length)return;
+  if(confirm('Nouvel appel : effacer tous les statuts mais garder la liste des élèves ?')){
+    state.marks={};state.date=todayISO();save();render();toast('Prêt pour un nouvel appel');
+  }
+});
+
+load();
+</script>
+</body>
+</html>
